@@ -1,4 +1,7 @@
 import Character.Player;
+import app.CharacterCreation;
+import app.GameController;
+
 import java.util.Scanner;
 
 public class Main {
@@ -7,17 +10,55 @@ public class Main {
 
         Scanner scanner = new Scanner(System.in);
 
-        CharacterCreation menu =
-                new CharacterCreation(scanner);
+        try {
+            // Create the player.
+            CharacterCreation menu =
+                    new CharacterCreation(scanner);
 
-        Player player = menu.createPlayer();
+            Player player = menu.createPlayer();
 
-        System.out.println("\nWelcome, " + player.getName() + "!");
-        System.out.println("Health: " + player.getHealth());
-        System.out.println("Attack: " + player.getAttack());
-        System.out.println("Defense: " + player.getDefense());
-        System.out.println("Evasion: " + player.getEvasion());
+            // Display the character's stats.
+            System.out.println();
 
-        scanner.close();
+            printBorder();
+            printRow("CHARACTER CREATED");
+            printBorder();
+
+            printRow("Welcome, " + player.getName() + "!");
+            printRow("Class: " + player.getClassName());
+
+            printBorder();
+            printRow("CHARACTER STATS");
+            printBorder();
+
+            printRow("Health:  " + player.getHealth());
+            printRow("Attack:  " + player.getAttack());
+            printRow("Defense: " + player.getDefense());
+            printRow("Evasion: " + player.getEvasion() + "%");
+            printRow("Gold: " + player.getGold());
+
+            printBorder();
+
+            System.out.println();
+            System.out.println("Your adventure begins...");
+
+            // Start the dungeon.
+            GameController game =
+                    new GameController(player, scanner);
+
+            game.startGame();
+
+        } finally {
+            scanner.close();
+        }
+    }
+
+    private static void printBorder() {
+        System.out.println(
+                "+======================================+");
+    }
+
+    private static void printRow(String text) {
+        System.out.printf("| %-36s |%n", text);
     }
 }
