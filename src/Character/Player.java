@@ -1,25 +1,24 @@
 package Character;
 
+import Items.Inventory;
+
 public abstract class Player extends GameCharacter {
 
-    protected Player(String name, int maxHealth, int attack, int defense, int evasion) {
+    private int gold = 0;
+    private final Inventory inventory = new Inventory();
+
+    protected Player(String name, int maxHealth,
+                     int attack, int defense, int evasion) {
+
         super(name, maxHealth, attack, defense, evasion);
     }
-
-    public String getClassName() {
-        return this.getClass().getSimpleName();
-    }
-
-    public abstract void useSpecialAbility();
-
-
-    private int gold = 0;
 
     public int getGold() {
         return gold;
     }
 
     public void addGold(int amount) {
+
         if (amount < 0) {
             throw new IllegalArgumentException(
                     "Gold cannot be negative.");
@@ -27,4 +26,15 @@ public abstract class Player extends GameCharacter {
 
         gold += amount;
     }
+
+    public Inventory getInventory() {
+        return inventory;
+    }
+
+    public abstract void useSpecialAbility(Enemy target);
+
+    public String getClassName() {
+        return getClass().getSimpleName();
+    }
 }
+

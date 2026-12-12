@@ -3,6 +3,7 @@ import app.CharacterCreation;
 import app.GameController;
 
 import java.util.Scanner;
+import Items.HealingPotion;
 
 public class Main {
 
@@ -16,6 +17,10 @@ public class Main {
                     new CharacterCreation(scanner);
 
             Player player = menu.createPlayer();
+
+            // Starting inventory
+            player.getInventory().addItem(new HealingPotion());
+            player.getInventory().addItem(new HealingPotion());
 
             // Display the character's stats.
             System.out.println();
