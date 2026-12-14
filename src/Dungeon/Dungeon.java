@@ -1,35 +1,63 @@
 package Dungeon;
 
-import Character.*;
+import Character.Enemy;
+import Character.Frosthound;
+import Character.Sentinel;
+import Character.Skeleton;
+import Character.TyphonicWyrm;
+import Character.UndeadKnight;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Supplier;
 
-public class Dungeon {
+
+// A randomly generated dungeon.
+
+public class Dungeon implements DungeonLayout {
+
+    private static final int FLOOR_COUNT = 3;
 
     private final List<Floor> floors = new ArrayList<>();
-    private final Random random = new Random();
+    private final Random random;
 
-    public Dungeon() {
+    // Which enemies can spawn on each floor (index 0 = floor 1).
+    // To add a new enemy, just add one line here.
+    private final List<List<Supplier<Enemy>>> spawnsPerFloor = new ArrayList<>();
 
-        for (int floorNumber = 1; floorNumber <= 3; floorNumber++) {
+    public Dungeon(Random random) {
+
+        this.random = random;
+
+        spawnsPerFloor.add(Arrays.<Supplier<Enemy>>asList(
+                Skeleton::new, Frosthound::new));
+
+        spawnsPerFloor.add(Arrays.<Supplier<Enemy>>asList(
+                Skeleton::new, Frosthound::new, UndeadKnight::new));
+
+        spawnsPerFloor.add(Arrays.<Supplier<Enemy>>asList(
+                Frosthound::new, UndeadKnight::new, Sentinel::new));
+
+        buildFloors();
+    }
+
+    private void buildFloors() {
+
+        for (int floorNumber = 1; floorNumber <= FLOOR_COUNT; floorNumber++) {
 
             Floor floor = new Floor("Floor " + floorNumber);
 
             int roomCount = random.nextInt(3) + 2;
 
             for (int i = 0; i < roomCount; i++) {
-                Enemy enemy = createRandomEnemy(floorNumber);
-
-                floor.addRoom(new Room(enemy, false));
+                floor.addRoom(new Room(createRandomEnemy(floorNumber), false));
             }
 
-            if (floorNumber == 3) {
-                floor.addRoom(
-                        new Room(new TyphonicWyrm(), true)
-                );
+            if (floorNumber == FLOOR_COUNT) {
+                floor.addRoom(new Room(new TyphonicWyrm(), true));
             }
 
             floors.add(floor);
@@ -38,35 +66,12 @@ public class Dungeon {
 
     private Enemy createRandomEnemy(int floorNumber) {
 
-        if (floorNumber == 1) {
-            if (random.nextBoolean()) {
-                return new Skeleton();
-            } else {
-                return new Frosthound();
-            }
-        }
+        List<Supplier<Enemy>> spawns = spawnsPerFloor.get(floorNumber - 1);
 
-        if (floorNumber == 2) {
-            switch (random.nextInt(3)) {
-                case 0:
-                    return new Skeleton();
-                case 1:
-                    return new Frosthound();
-                default:
-                    return new UndeadKnight();
-            }
-        }
-
-        switch (random.nextInt(3)) {
-            case 0:
-                return new Frosthound();
-            case 1:
-                return new UndeadKnight();
-            default:
-                return new Sentinel();
-        }
+        return spawns.get(random.nextInt(spawns.size())).get();
     }
 
+    @Override
     public List<Floor> getFloors() {
         return Collections.unmodifiableList(floors);
     }

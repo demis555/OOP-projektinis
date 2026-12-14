@@ -7,7 +7,7 @@ public class Sorcerer extends Player {
     }
 
     @Override
-    public void useSpecialAbility(Enemy target) {
+    public void useSpecialAbility(Combatant target) {
 
         int damage = Math.max(
                 1, getAttack() + 15 - target.getDefense() / 2);

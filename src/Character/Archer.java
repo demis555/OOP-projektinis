@@ -7,7 +7,7 @@ public class Archer extends Player {
     }
 
     @Override
-    public void useSpecialAbility(Enemy target) {
+    public void useSpecialAbility(Combatant target) {
 
         int damage = Math.max(
                 1, getAttack() + 8 - target.getDefense() / 2);

@@ -2,7 +2,7 @@ package Character;
 
 import Items.Inventory;
 
-public abstract class Player extends GameCharacter {
+public abstract class Player extends GameCharacter implements AbilityUser {
 
     private int gold = 0;
     private final Inventory inventory = new Inventory();
@@ -31,10 +31,10 @@ public abstract class Player extends GameCharacter {
         return inventory;
     }
 
-    public abstract void useSpecialAbility(Enemy target);
+    @Override
+    public abstract void useSpecialAbility(Combatant target);
 
     public String getClassName() {
         return getClass().getSimpleName();
     }
 }
-

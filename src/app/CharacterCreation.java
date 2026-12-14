@@ -1,9 +1,36 @@
 package app;
 
-import Character.*;
+import Character.Archer;
+import Character.Paladin;
+import Character.Player;
+import Character.Sorcerer;
+import Character.Warrior;
+
+import java.util.Arrays;
+import java.util.List;
 import java.util.Scanner;
+import java.util.function.Function;
 
 public class CharacterCreation {
+
+    // One entry per playable class. To add a class, add one line to OPTIONS.
+    private static class ClassOption {
+
+        private final String name;
+        private final Function<String, Player> factory;
+
+        ClassOption(String name, Function<String, Player> factory) {
+            this.name = name;
+            this.factory = factory;
+        }
+    }
+
+    private static final List<ClassOption> OPTIONS = Arrays.asList(
+            new ClassOption("Warrior", Warrior::new),
+            new ClassOption("Sorcerer", Sorcerer::new),
+            new ClassOption("Archer", Archer::new),
+            new ClassOption("Paladin", Paladin::new)
+    );
 
     private final Scanner scanner;
 
@@ -24,50 +51,58 @@ public class CharacterCreation {
 
         while (true) {
 
-            System.out.println();
-            System.out.println("+-----+------------+-----+-----+-----+-----+");
-            System.out.printf("| %-3s | %-10s | %3s | %3s | %3s | %3s |%n",
-                    "No.", "CLASS", "HP", "ATK", "DEF", "EVA");
-            System.out.println("+-----+------------+-----+-----+-----+-----+");
+            printClassTable();
 
-            System.out.printf("| %-3s | %-10s | %3d | %3d | %3d | %2d%% |%n",
-                    "1", "Warrior", 120, 20, 10, 10);
+            System.out.print("\nChoose your class [1-" + OPTIONS.size() + "]: ");
 
-            System.out.printf("| %-3s | %-10s | %3d | %3d | %3d | %2d%% |%n",
-                    "2", "Sorcerer", 80, 30, 5, 15);
+            String input = scanner.nextLine().trim();
 
-            System.out.printf("| %-3s | %-10s | %3d | %3d | %3d | %2d%% |%n",
-                    "3", "Archer", 90, 25, 6, 25);
+            int choice = parseChoice(input);
 
-            System.out.printf("| %-3s | %-10s | %3d | %3d | %3d | %2d%% |%n",
-                    "4", "Paladin", 130, 18, 14, 8);
-
-            System.out.println("+-----+------------+-----+-----+-----+-----+");
-            System.out.println("HP = Health | ATK = Attack | DEF = Defense | EVA = Evasion");
-
-            System.out.print("\nChoose your class [1-4]: ");
-
-            String choice = scanner.nextLine().trim();
-
-            switch (choice) {
-                case "1":
-                    return new Warrior(name);
-
-                case "2":
-                    return new Sorcerer(name);
-
-                case "3":
-                    return new Archer(name);
-
-                case "4":
-                    return new Paladin(name);
-
-                default:
-                    System.out.println();
-                    System.out.println("+--------------------------------------+");
-                    System.out.println("| Invalid choice! Please select 1-4.   |");
-                    System.out.println("+--------------------------------------+");
+            if (choice >= 1 && choice <= OPTIONS.size()) {
+                return OPTIONS.get(choice - 1).factory.apply(name);
             }
+
+            System.out.println();
+            System.out.println("+--------------------------------------+");
+            System.out.println("| Invalid choice! Please select 1-" + OPTIONS.size() + ".   |");
+            System.out.println("+--------------------------------------+");
+        }
+    }
+
+    private void printClassTable() {
+
+        System.out.println();
+        System.out.println("+-----+------------+-----+-----+-----+-----+");
+        System.out.printf("| %-3s | %-10s | %3s | %3s | %3s | %3s |%n",
+                "No.", "CLASS", "HP", "ATK", "DEF", "EVA");
+        System.out.println("+-----+------------+-----+-----+-----+-----+");
+
+        for (int i = 0; i < OPTIONS.size(); i++) {
+
+            ClassOption option = OPTIONS.get(i);
+
+            // Stats come from the class itself, so they are never out of sync.
+            Player sample = option.factory.apply("");
+
+            System.out.printf("| %-3d | %-10s | %3d | %3d | %3d | %2d%% |%n",
+                    i + 1,
+                    option.name,
+                    sample.getMaxHealth(),
+                    sample.getAttack(),
+                    sample.getDefense(),
+                    sample.getEvasion());
+        }
+
+        System.out.println("+-----+------------+-----+-----+-----+-----+");
+        System.out.println("HP = Health | ATK = Attack | DEF = Defense | EVA = Evasion");
+    }
+
+    private int parseChoice(String input) {
+        try {
+            return Integer.parseInt(input);
+        } catch (NumberFormatException e) {
+            return -1;
         }
     }
 }

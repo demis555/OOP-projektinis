@@ -1,20 +1,23 @@
 import Character.Player;
+import Dungeon.Dungeon;
+import Items.HealingPotion;
 import app.CharacterCreation;
+import app.CombatSystem;
 import app.GameController;
 
+import java.util.Random;
 import java.util.Scanner;
-import Items.HealingPotion;
 
 public class Main {
 
     public static void main(String[] args) {
 
         Scanner scanner = new Scanner(System.in);
+        Random random = new Random();
 
         try {
             // Create the player.
-            CharacterCreation menu =
-                    new CharacterCreation(scanner);
+            CharacterCreation menu = new CharacterCreation(scanner);
 
             Player player = menu.createPlayer();
 
@@ -48,8 +51,11 @@ public class Main {
             System.out.println("Your adventure begins...");
 
             // Start the dungeon.
-            GameController game =
-                    new GameController(player, scanner);
+            GameController game = new GameController(
+                    player,
+                    scanner,
+                    new Dungeon(random),
+                    new CombatSystem(random));
 
             game.startGame();
 
@@ -59,8 +65,7 @@ public class Main {
     }
 
     private static void printBorder() {
-        System.out.println(
-                "+======================================+");
+        System.out.println("+======================================+");
     }
 
     private static void printRow(String text) {

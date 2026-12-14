@@ -3,22 +3,24 @@ package app;
 import Character.Enemy;
 import Character.Player;
 
-import Dungeon.Dungeon;
+import Dungeon.DungeonLayout;
 import Dungeon.Floor;
 import Dungeon.Room;
 
 import Items.Item;
 
 import java.util.List;
-import java.util.Random;
 import java.util.Scanner;
 
+/**
+ * Runs the game flow and menus. Combat rules live in CombatSystem.
+ */
 public class GameController {
 
     private final Player player;
     private final Scanner scanner;
-    private final Random random = new Random();
-    private final Dungeon dungeon;
+    private final DungeonLayout dungeon;
+    private final CombatRules combat;
 
     private enum FightResult {
         VICTORY,
@@ -26,11 +28,13 @@ public class GameController {
         ESCAPED
     }
 
-    public GameController(Player player, Scanner scanner) {
+    public GameController(Player player, Scanner scanner,
+                          DungeonLayout dungeon, CombatRules combat) {
 
         this.player = player;
         this.scanner = scanner;
-        this.dungeon = new Dungeon();
+        this.dungeon = dungeon;
+        this.combat = combat;
     }
 
     public void startGame() {
@@ -80,13 +84,8 @@ public class GameController {
                 if (result == FightResult.ESCAPED) {
 
                     if (room.isBossRoom()) {
-
-                        System.out.println(
-                                "You fled from the final boss!");
-
-                        System.out.println(
-                                "The dungeon remains unconquered.");
-
+                        System.out.println("You fled from the final boss!");
+                        System.out.println("The dungeon remains unconquered.");
                         return;
                     }
 
@@ -115,18 +114,8 @@ public class GameController {
 
         while (player.isAlive() && enemy.isAlive()) {
 
-            System.out.println();
-            System.out.println("----------------------------------------");
+            printFightStatus(enemy);
 
-            System.out.println(player.getName()
-                    + " HP: " + player.getHealth()
-                    + "/" + player.getMaxHealth());
-
-            System.out.println(enemy.getName()
-                    + " HP: " + enemy.getHealth()
-                    + "/" + enemy.getMaxHealth());
-
-            System.out.println("----------------------------------------");
             System.out.println("1. Attack");
             System.out.println("2. Defend");
             System.out.println("3. Special Ability");
@@ -142,65 +131,38 @@ public class GameController {
             switch (choice) {
 
                 case "1":
-
-                    playerAttack(enemy);
+                    combat.playerAttack(player, enemy);
                     break;
 
                 case "2":
-
                     defending = true;
-
-                    System.out.println(
-                            player.getName() + " prepares to defend!");
-
+                    System.out.println(player.getName() + " prepares to defend!");
                     break;
 
                 case "3":
-
                     if (abilityUsed) {
-
-                        System.out.println(
-                                "You have already used your special ability!");
-
+                        System.out.println("You have already used your special ability!");
                         continue;
                     }
 
                     abilityUsed = true;
-
-                    if (dodges(enemy.getEvasion())) {
-
-                        System.out.println(
-                                enemy.getName()
-                                        + " dodges your special ability!");
-
-                    } else {
-
-                        player.useSpecialAbility(enemy);
-                    }
-
+                    combat.useSpecialAbility(player, enemy);
                     break;
 
                 case "4":
-
                     if (!useItem()) {
                         continue;
                     }
-
                     break;
 
                 case "5":
-
-                    if (tryEscape(enemy)) {
+                    if (combat.tryEscape(player, enemy)) {
                         return FightResult.ESCAPED;
                     }
-
                     break;
 
                 default:
-
-                    System.out.println(
-                            "Invalid choice. Please select 1-5.");
-
+                    System.out.println("Invalid choice. Please select 1-5.");
                     continue;
             }
 
@@ -210,31 +172,18 @@ public class GameController {
             }
 
             // Enemy takes its turn.
-            boolean enemyHit = enemyAttack(enemy, defending);
+            boolean enemyHit = combat.enemyAttack(enemy, player, defending);
 
-            // 40% chance to counterattack after defending a hit.
             if (defending && enemyHit
                     && player.isAlive() && enemy.isAlive()) {
 
-                if (random.nextInt(100) < 40) {
-
-                    playerCounterAttack(enemy);
-
-                } else {
-
-                    System.out.println(
-                            player.getName()
-                                    + " fails to find an opening!");
-                }
+                combat.tryCounterAttack(player, enemy);
             }
         }
 
         // Check whether the player survived.
         if (!player.isAlive()) {
-
-            System.out.println(
-                    player.getName() + " has fallen!");
-
+            System.out.println(player.getName() + " has fallen!");
             return FightResult.DEFEAT;
         }
 
@@ -246,67 +195,25 @@ public class GameController {
 
         player.addGold(goldEarned);
 
-        System.out.println(
-                "You received " + goldEarned + " gold!");
+        System.out.println("You received " + goldEarned + " gold!");
 
         return FightResult.VICTORY;
     }
 
-    private void playerAttack(Enemy enemy) {
+    private void printFightStatus(Enemy enemy) {
 
-        if (dodges(enemy.getEvasion())) {
-
-            System.out.println(
-                    enemy.getName() + " dodges your attack!");
-
-            return;
-        }
-
-        int damage = Math.max(
-                1, player.getAttack() - enemy.getDefense());
-
-        enemy.takeDamage(damage);
+        System.out.println();
+        System.out.println("----------------------------------------");
 
         System.out.println(player.getName()
-                + " deals " + damage + " damage to "
-                + enemy.getName() + "!");
-    }
-
-    private boolean enemyAttack(Enemy enemy, boolean defending) {
-
-        if (dodges(player.getEvasion())) {
-
-            System.out.println(
-                    player.getName() + " evades the attack!");
-
-            return false;
-        }
-
-        int damage = Math.max(
-                1, enemy.getAttack() - player.getDefense());
-
-        if (defending) {
-            damage = (damage + 1) / 2;
-        }
-
-        player.takeDamage(damage);
+                + " HP: " + player.getHealth()
+                + "/" + player.getMaxHealth());
 
         System.out.println(enemy.getName()
-                + " deals " + damage + " damage to "
-                + player.getName() + "!");
+                + " HP: " + enemy.getHealth()
+                + "/" + enemy.getMaxHealth());
 
-        return true;
-    }
-
-    private void playerCounterAttack(Enemy enemy) {
-
-        int damage = Math.max(
-                1, (player.getAttack() - enemy.getDefense()) / 2);
-
-        enemy.takeDamage(damage);
-
-        System.out.println(player.getName()
-                + " counterattacks for " + damage + " damage!");
+        System.out.println("----------------------------------------");
     }
 
     private boolean useItem() {
@@ -314,9 +221,7 @@ public class GameController {
         List<Item> items = player.getInventory().getItems();
 
         if (items.isEmpty()) {
-
             System.out.println("Your inventory is empty!");
-
             return false;
         }
 
@@ -324,9 +229,7 @@ public class GameController {
         System.out.println("----------- INVENTORY -----------");
 
         for (int i = 0; i < items.size(); i++) {
-
-            System.out.println(
-                    (i + 1) + ". " + items.get(i).getName());
+            System.out.println((i + 1) + ". " + items.get(i).getName());
         }
 
         System.out.println("0. Cancel");
@@ -337,13 +240,9 @@ public class GameController {
         int choice;
 
         try {
-
             choice = Integer.parseInt(input);
-
         } catch (NumberFormatException e) {
-
             System.out.println("Invalid selection!");
-
             return false;
         }
 
@@ -352,47 +251,17 @@ public class GameController {
         }
 
         if (choice < 1 || choice > items.size()) {
-
             System.out.println("Invalid selection!");
-
             return false;
         }
 
-        boolean used = player.getInventory()
-                .useItem(choice - 1, player);
+        boolean used = player.getInventory().useItem(choice - 1, player);
 
         if (!used) {
-
-            System.out.println(
-                    "You cannot use that item right now!");
-
+            System.out.println("You cannot use that item right now!");
             return false;
         }
 
         return true;
-    }
-
-    private boolean tryEscape(Enemy enemy) {
-
-        System.out.println(
-                player.getName() + " attempts to escape!");
-
-        if (random.nextInt(100) < 50) {
-
-            System.out.println("Escape successful!");
-
-            return true;
-        }
-
-        System.out.println(
-                "Escape failed! " + enemy.getName()
-                        + " blocks your way!");
-
-        return false;
-    }
-
-    private boolean dodges(int evasion) {
-
-        return random.nextInt(100) < evasion;
     }
 }

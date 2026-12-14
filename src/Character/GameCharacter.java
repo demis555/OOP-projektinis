@@ -1,5 +1,6 @@
 package Character;
-public abstract class GameCharacter {
+
+public abstract class GameCharacter implements Combatant {
 
     private final String name;
     private int health;
@@ -17,6 +18,7 @@ public abstract class GameCharacter {
         this.evasion = evasion;
     }
 
+    @Override
     public void takeDamage(int damage) {
         if (damage < 0) {
             throw new IllegalArgumentException("Damage cannot be negative.");
@@ -41,10 +43,12 @@ public abstract class GameCharacter {
         }
     }
 
+    @Override
     public boolean isAlive() {
         return health > 0;
     }
 
+    @Override
     public String getName() {
         return name;
     }
@@ -57,13 +61,18 @@ public abstract class GameCharacter {
         return maxHealth;
     }
 
+    @Override
     public int getAttack() {
         return attack;
     }
 
+    @Override
     public int getDefense() {
         return defense;
     }
 
-    public int getEvasion() { return evasion;}
+    @Override
+    public int getEvasion() {
+        return evasion;
+    }
 }
