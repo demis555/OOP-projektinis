@@ -12,8 +12,8 @@ import Items.Item;
 import java.util.List;
 import java.util.Scanner;
 
-/**
- * Runs the game flow and menus. Combat rules live in CombatSystem.
+/*
+ Runs the game flow and menus. Combat rules live in CombatRules.
  */
 public class GameController {
 
@@ -196,6 +196,13 @@ public class GameController {
         player.addGold(goldEarned);
 
         System.out.println("You received " + goldEarned + " gold!");
+
+        int xpEarned = enemy.getExperienceReward();
+
+        player.addExperience(xpEarned);
+
+        System.out.println("You received " + xpEarned + " experience! (Total: "
+                + player.getExperience() + ")");
 
         return FightResult.VICTORY;
     }

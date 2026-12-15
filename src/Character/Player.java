@@ -5,6 +5,7 @@ import Items.Inventory;
 public abstract class Player extends GameCharacter implements AbilityUser {
 
     private int gold = 0;
+    private int experience = 0;
     private final Inventory inventory = new Inventory();
 
     protected Player(String name, int maxHealth,
@@ -25,6 +26,20 @@ public abstract class Player extends GameCharacter implements AbilityUser {
         }
 
         gold += amount;
+    }
+
+    public int getExperience() {
+        return experience;
+    }
+
+    public void addExperience(int amount) {
+
+        if (amount < 0) {
+            throw new IllegalArgumentException(
+                    "Experience cannot be negative.");
+        }
+
+        experience += amount;
     }
 
     public Inventory getInventory() {
